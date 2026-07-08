@@ -1,0 +1,123 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { MyListItem } from "@/lib/types";
+
+interface ItemRowProps {
+  item: MyListItem;
+  isEditing: boolean;
+  onToggle: (item: MyListItem) => void;
+  onDelete: (item: MyListItem) => void;
+  onRename: (item: MyListItem, text: string) => void;
+}
+
+const OPEN_OFFSET = -76;
+
+export function ItemRow({ item, isEditing, onToggle, onDelete, onRename }: ItemRowProps) {
+  const [dragX, setDragX] = useState(0);
+  const [text, setText] = useState(item.item_text);
+  const dragging = useRef(false);
+  const startX = useRef(0);
+  const baseX = useRef(0);
+
+  function handlePointerDown(e: React.PointerEvent) {
+    if (isEditing) return;
+    dragging.current = true;
+    startX.current = e.clientX;
+    baseX.current = dragX;
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  function handlePointerMove(e: React.PointerEvent) {
+    if (!dragging.current || isEditing) return;
+    const delta = e.clientX - startX.current;
+    const next = Math.max(OPEN_OFFSET, Math.min(0, baseX.current + delta));
+    setDragX(next);
+  }
+
+  function handlePointerUp() {
+    if (isEditing) return;
+    dragging.current = false;
+    setDragX(dragX < OPEN_OFFSET / 2 ? OPEN_OFFSET : 0);
+  }
+
+  function commitRename() {
+    const trimmed = text.trim();
+    if (trimmed && trimmed !== item.item_text) onRename(item, trimmed);
+    else setText(item.item_text);
+  }
+
+  if (isEditing) {
+    return (
+      <div className="flex items-center gap-2 bg-white py-2.5">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={commitRename}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+          className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-700 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+        />
+        <button
+          onClick={() => onDelete(item)}
+          aria-label="아이템 삭제"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
+        >
+          🗑️
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative overflow-hidden">
+      <button
+        onClick={() => {
+          setDragX(0);
+          onDelete(item);
+        }}
+        aria-label="아이템 삭제"
+        className="absolute inset-y-0 right-0 flex w-[76px] items-center justify-center bg-red-500 text-sm font-semibold text-white"
+      >
+        삭제
+      </button>
+
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        style={{ transform: `translateX(${dragX}px)` }}
+        className="relative flex items-center gap-3 bg-white px-1 py-3 transition-transform duration-200 ease-out"
+      >
+        <button
+          onClick={() => onToggle(item)}
+          aria-label={item.is_checked ? "완료 취소" : "완료 체크"}
+          className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition-all duration-300 ${
+            item.is_checked
+              ? "border-brand bg-brand text-white"
+              : "border-gray-300 bg-white text-transparent"
+          }`}
+        >
+          <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5">
+            <path
+              d="M5 13l4 4L19 7"
+              stroke="currentColor"
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <span
+          className={`flex-1 text-sm transition-all duration-300 ${
+            item.is_checked ? "text-gray-400 line-through" : "text-gray-700"
+          }`}
+        >
+          {item.item_text}
+        </span>
+      </div>
+    </div>
+  );
+}
