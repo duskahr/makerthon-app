@@ -4,7 +4,7 @@
  */
 export type Category = "여행" | "시험" | "취업" | "정부정책" | "일상";
 
-export const CATEGORY_ORDER: Category[] = ["여행", "시험", "취업", "정부정책", "일상"];
+export const CATEGORY_ORDER: Category[] = ["일상", "여행", "시험", "정부정책", "취업"];
 
 export const CATEGORY_EMOJI: Record<Category, string> = {
   여행: "✈️",
@@ -35,6 +35,7 @@ export interface MyList {
   title: string;
   items: string[];
   progress: number;
+  updated_at: string;
 }
 
 export interface MyListItem {
@@ -63,4 +64,13 @@ export interface MyListIndexEntry {
 
 export interface MyListWithProgress extends MyListIndexEntry {
   progress: number;
+  updated_at: string;
 }
+
+export type MyListSortMode = "created" | "updated" | "oldest";
+
+export const MY_LIST_SORT_LABEL: Record<MyListSortMode, string> = {
+  created: "최근 등록순",
+  updated: "최근 수정순",
+  oldest: "오래된순",
+};

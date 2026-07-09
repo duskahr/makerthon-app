@@ -20,14 +20,13 @@ export function CreateListModal({ isSubmitting, onClose, onSubmit }: CreateListM
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end">
-      <button aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-gray-900/40 animate-fade-in" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-6">
+      <button aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-gray-900/50 animate-fade-in" />
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 w-full animate-slide-up rounded-t-3xl bg-white p-6 pb-8 shadow-2xl"
+        className="relative z-10 w-full max-w-sm animate-pop-in rounded-3xl bg-white p-6 shadow-2xl"
       >
-        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-gray-200" />
-        <h3 className="mb-4 text-base font-bold text-gray-800">새 체크리스트 직접 쓰기</h3>
+        <h3 className="mb-4 text-center text-base font-bold text-gray-800">새 체크리스트 직접 쓰기</h3>
 
         <label className="mb-1 block text-xs font-semibold text-gray-500">리스트 제목</label>
         <input

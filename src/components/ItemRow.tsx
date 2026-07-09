@@ -41,19 +41,29 @@ export function ItemRow({ item, isEditing, onToggle, onDelete, onRename }: ItemR
     setDragX(dragX < OPEN_OFFSET / 2 ? OPEN_OFFSET : 0);
   }
 
+  const isDraft = item.id < 0;
+
   function commitRename() {
     const trimmed = text.trim();
-    if (trimmed && trimmed !== item.item_text) onRename(item, trimmed);
-    else setText(item.item_text);
+    if (!trimmed) {
+      // 새로 추가하려던 항목인데 이름을 안 적고 나가면 그냥 없앤다.
+      // 기존 항목은 실수로 다 지워도 원래 이름으로 되돌린다.
+      if (isDraft) onDelete(item);
+      else setText(item.item_text);
+      return;
+    }
+    if (trimmed !== item.item_text) onRename(item, trimmed);
   }
 
   if (isEditing) {
     return (
       <div className="flex items-center gap-2 bg-white py-2.5">
         <input
+          autoFocus={isDraft}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onBlur={commitRename}
+          placeholder="예: 보조배터리"
           onKeyDown={(e) => {
             if (e.key === "Enter") e.currentTarget.blur();
           }}
@@ -62,9 +72,17 @@ export function ItemRow({ item, isEditing, onToggle, onDelete, onRename }: ItemR
         <button
           onClick={() => onDelete(item)}
           aria-label="아이템 삭제"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
+          className="flex h-8 w-8 shrink-0 items-center justify-center transition-transform hover:scale-110"
         >
-          🗑️
+          <svg viewBox="0 0 24 24" className="h-6 w-6">
+            <circle cx={12} cy={12} r={10} fill="#ef4444" />
+            <path
+              d="M8.5 8.5l7 7M15.5 8.5l-7 7"
+              stroke="white"
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
+          </svg>
         </button>
       </div>
     );

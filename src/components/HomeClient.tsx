@@ -9,8 +9,9 @@ import { QuickActionButtons } from "@/components/QuickActionButtons";
 import { MyListCard } from "@/components/MyListCard";
 import { CreateListModal } from "@/components/CreateListModal";
 import { SetupBanner } from "@/components/SetupBanner";
-import { CategoryMenu } from "@/components/CategoryMenu";
-import type { Category, MyListWithProgress } from "@/lib/types";
+import { MY_LIST_SORT_LABEL, type Category, type MyListSortMode, type MyListWithProgress } from "@/lib/types";
+
+const SORT_MODES: MyListSortMode[] = ["created", "updated", "oldest"];
 
 export function HomeClient() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function HomeClient() {
   const [isLoading, setIsLoading] = useState(true);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [category, setCategory] = useState<Category | "all">("all");
+  const [sortMode, setSortMode] = useState<MyListSortMode>("created");
 
   useEffect(() => {
     if (!hasOnboarded()) {
@@ -32,7 +33,7 @@ export function HomeClient() {
       const withProgress: MyListWithProgress[] = index
         .map((entry) => {
           const row = result.data.find((l) => l.id === entry.id);
-          return row ? { ...entry, progress: row.progress } : null;
+          return row ? { ...entry, progress: row.progress, updated_at: row.updated_at } : null;
         })
         .filter((v): v is MyListWithProgress => v !== null);
 
@@ -67,10 +68,17 @@ export function HomeClient() {
     await deleteMyList(list.id);
   }
 
-  const filteredLists = useMemo(
-    () => lists.filter((list) => category === "all" || list.category === category),
-    [lists, category]
-  );
+  const sortedLists = useMemo(() => {
+    const copy = [...lists];
+    switch (sortMode) {
+      case "created":
+        return copy.sort((a, b) => b.id - a.id);
+      case "oldest":
+        return copy.sort((a, b) => a.id - b.id);
+      case "updated":
+        return copy.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+    }
+  }, [lists, sortMode]);
 
   return (
     <>
@@ -79,20 +87,31 @@ export function HomeClient() {
       {setupError && <SetupBanner message={setupError} />}
 
       <section className="pb-6">
-        <h2 className="mb-3 px-5 text-sm font-bold text-gray-700">나의 체크리스트</h2>
-        {lists.length > 0 && <CategoryMenu active={category} onChange={setCategory} />}
+        <div className="mb-3 flex items-center justify-between px-5">
+          <h2 className="text-sm font-bold text-gray-700">나의 체크리스트</h2>
+          {lists.length > 0 && (
+            <div className="flex gap-1 rounded-xl bg-brand-light/50 p-0.5">
+              {SORT_MODES.map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => setSortMode(mode)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    sortMode === mode ? "bg-white text-brand-deep shadow-sm" : "text-brand-dark/70"
+                  }`}
+                >
+                  {MY_LIST_SORT_LABEL[mode]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="flex flex-col gap-2.5 px-5">
-          {filteredLists.map((list) => (
+          {sortedLists.map((list) => (
             <MyListCard key={list.id} list={list} onDelete={handleDelete} />
           ))}
           {!isLoading && lists.length === 0 && !setupError && (
             <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-400 shadow-sm">
               아직 만든 체크리스트가 없어요. 템플릿이나 커뮤니티에서 담아보세요!
-            </p>
-          )}
-          {lists.length > 0 && filteredLists.length === 0 && (
-            <p className="rounded-2xl bg-white p-8 text-center text-sm text-gray-400 shadow-sm">
-              이 카테고리엔 아직 체크리스트가 없어요.
             </p>
           )}
         </div>

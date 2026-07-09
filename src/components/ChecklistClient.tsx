@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressBar } from "@/components/ProgressBar";
 import { ItemRow } from "@/components/ItemRow";
 import { Fab } from "@/components/Fab";
-import { AddItemModal } from "@/components/AddItemModal";
 import { ShareToCommunityModal } from "@/components/ShareToCommunityModal";
 import { findInMyListIndex } from "@/lib/my-list-index";
 import {
-  addMyListItem,
+  commitChecklistEdits,
   deleteMyListItem,
   getCommunityShareId,
   shareToCommunity,
   toggleMyListItemChecked,
   unshareFromCommunity,
-  updateMyListItemText,
 } from "@/lib/queries";
 import { CATEGORY_EMOJI, type MyList, type MyListIndexEntry, type MyListItem } from "@/lib/types";
 
@@ -28,7 +26,8 @@ export function ChecklistClient({ list, initialItems }: ChecklistClientProps) {
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [isEditing, setIsEditing] = useState(false);
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isSavingEdits, setIsSavingEdits] = useState(false);
+  const editSnapshotRef = useRef(initialItems);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [isUnsharing, setIsUnsharing] = useState(false);
@@ -60,21 +59,42 @@ export function ChecklistClient({ list, initialItems }: ChecklistClientProps) {
   }
 
   async function handleDelete(item: MyListItem) {
+    // 수정 모드에서는 화면에서만 지우고, "완료"를 눌러야 실제로 반영된다.
+    // 수정 모드가 아닐 때(스와이프 삭제)는 바로 반영한다.
+    if (isEditing) {
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      return;
+    }
     const nextItems = items.filter((i) => i.id !== item.id);
     setItems(nextItems);
     await deleteMyListItem(item.id, list.id, nextItems);
   }
 
-  async function handleRename(item: MyListItem, text: string) {
+  function handleRename(item: MyListItem, text: string) {
+    // 이름 변경은 수정 모드에서만 일어나므로, "완료"를 누를 때 한 번에 저장한다.
     setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, item_text: text } : i)));
-    await updateMyListItemText(item.id, text);
   }
 
-  async function handleAddItem(text: string) {
-    setIsAddOpen(false);
-    const nextItems = [...items, { id: -1, list_id: list.id, item_text: text, is_checked: false }];
-    const created = await addMyListItem(list.id, text, nextItems);
-    if (created) setItems((prev) => [...prev, created]);
+  function handleDiscardDraft(item: MyListItem) {
+    setItems((prev) => prev.filter((i) => i.id !== item.id));
+  }
+
+  function handleStartAddItem() {
+    setItems((prev) => [...prev, { id: -Date.now(), list_id: list.id, item_text: "", is_checked: false }]);
+  }
+
+  async function handleToggleEditMode() {
+    if (!isEditing) {
+      editSnapshotRef.current = items;
+      setIsEditing(true);
+      return;
+    }
+
+    setIsSavingEdits(true);
+    const finalItems = await commitChecklistEdits(list.id, editSnapshotRef.current, items);
+    setItems(finalItems);
+    setIsSavingEdits(false);
+    setIsEditing(false);
   }
 
   async function handleShare(author: string) {
@@ -150,7 +170,7 @@ export function ChecklistClient({ list, initialItems }: ChecklistClientProps) {
                   item={item}
                   isEditing={isEditing}
                   onToggle={handleToggle}
-                  onDelete={handleDelete}
+                  onDelete={item.id < 0 ? handleDiscardDraft : handleDelete}
                   onRename={handleRename}
                 />
               ))}
@@ -158,7 +178,7 @@ export function ChecklistClient({ list, initialItems }: ChecklistClientProps) {
           )}
           {isEditing && (
             <button
-              onClick={() => setIsAddOpen(true)}
+              onClick={handleStartAddItem}
               className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand/40 py-3 my-3 text-sm font-semibold text-brand-deep transition-colors hover:bg-brand-light/40"
             >
               <span className="text-base leading-none">+</span> 항목 추가
@@ -168,12 +188,11 @@ export function ChecklistClient({ list, initialItems }: ChecklistClientProps) {
       </div>
 
       <Fab
-        onClick={() => setIsEditing((prev) => !prev)}
-        label={isEditing ? "완료" : "수정하기"}
+        onClick={handleToggleEditMode}
+        label={isSavingEdits ? "저장 중..." : isEditing ? "완료" : "수정하기"}
         icon={isEditing ? "✓" : "✏️"}
+        disabled={isSavingEdits}
       />
-
-      {isAddOpen && <AddItemModal onClose={() => setIsAddOpen(false)} onSubmit={handleAddItem} />}
 
       {isShareOpen && (
         <ShareToCommunityModal
