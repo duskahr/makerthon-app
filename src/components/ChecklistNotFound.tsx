@@ -23,7 +23,7 @@ export function ChecklistNotFound({ listId }: ChecklistNotFoundProps) {
       </p>
       <Link
         href="/"
-        className="rounded-2xl bg-[#0dabf2] px-5 py-2.5 text-sm font-bold text-white transition-transform duration-300 hover:scale-105"
+        className="rounded-2xl bg-[#0dabf2] px-5 py-2.5 text-sm font-bold text-white"
       >
         홈으로 가기
       </Link>

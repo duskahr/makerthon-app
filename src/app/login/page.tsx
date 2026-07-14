@@ -32,19 +32,19 @@ export default function LoginPage() {
       <div className="flex flex-col gap-3">
         <button
           onClick={() => handleLogin("kakao")}
-          className="flex items-center justify-center gap-2 rounded-full bg-[#FEE500] py-3.5 text-sm font-bold text-gray-900 transition-transform duration-300 hover:scale-105"
+          className="flex items-center justify-center gap-2 rounded-full bg-[#FEE500] py-3.5 text-sm font-bold text-gray-900"
         >
           <span aria-hidden>💬</span> 카카오로 계속하기
         </button>
         <button
           onClick={() => handleLogin("apple")}
-          className="flex items-center justify-center gap-2 rounded-full bg-gray-900 py-3.5 text-sm font-bold text-white transition-transform duration-300 hover:scale-105"
+          className="flex items-center justify-center gap-2 rounded-full bg-gray-900 py-3.5 text-sm font-bold text-white"
         >
           <span aria-hidden>🍎</span> Apple로 계속하기
         </button>
         <button
           onClick={() => handleLogin("google")}
-          className="flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white py-3.5 text-sm font-bold text-gray-700 transition-transform duration-300 hover:scale-105"
+          className="flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white py-3.5 text-sm font-bold text-gray-700"
         >
           <span aria-hidden className="font-black text-[#4285F4]">G</span> Google로 계속하기
         </button>

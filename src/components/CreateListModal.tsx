@@ -65,7 +65,7 @@ export function CreateListModal({ isSubmitting, onClose, onSubmit }: CreateListM
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full transform rounded-2xl bg-[#0dabf2] py-3 text-sm font-bold text-white transition-all duration-300 hover:scale-105 hover:bg-[#22afef] disabled:opacity-60 disabled:hover:scale-100"
+          className="w-full rounded-2xl bg-[#0dabf2] py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-[#22afef] disabled:opacity-60"
         >
           {isSubmitting ? "만드는 중..." : "만들기"}
         </button>

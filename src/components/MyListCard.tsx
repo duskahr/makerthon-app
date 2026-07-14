@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDeadline } from "@/lib/deadline";
+import { DEADLINE_STATUS_STYLE, formatDeadline, getDeadlineStatus } from "@/lib/deadline";
 import { CATEGORY_EMOJI, SOURCE_LABEL, type MyListWithProgress } from "@/lib/types";
 
 interface MyListCardProps {
@@ -16,10 +16,9 @@ const SOURCE_STYLE: Record<MyListWithProgress["source"], string> = {
 export function MyListCard({ list, onDelete }: MyListCardProps) {
   const percent = list.progress;
   const deadlineLabel = list.deadline ? formatDeadline(list.deadline) : null;
-  const isUrgent = deadlineLabel === "D-DAY" || deadlineLabel?.startsWith("D+");
 
   return (
-    <div className="relative flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm transition-all duration-300 hover:shadow-md">
+    <div className="relative flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
       <Link href={`/checklist/${list.id}`} className="flex min-w-0 flex-1 items-center gap-3">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-light text-2xl">
           {CATEGORY_EMOJI[list.category]}
@@ -34,7 +33,7 @@ export function MyListCard({ list, onDelete }: MyListCardProps) {
             {deadlineLabel && (
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                  isUrgent ? "bg-red-50 text-red-500" : "bg-gray-100 text-gray-500"
+                  DEADLINE_STATUS_STYLE[getDeadlineStatus(deadlineLabel)]
                 }`}
               >
                 {deadlineLabel}

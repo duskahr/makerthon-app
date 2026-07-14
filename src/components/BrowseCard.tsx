@@ -12,7 +12,7 @@ export function BrowseCard({ title, category, author, scrapCount, onClick }: Bro
   return (
     <button
       onClick={onClick}
-      className="flex w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white text-left shadow-sm transition-all duration-300 hover:scale-[1.02] hover:shadow-md"
+      className="flex w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white text-left shadow-sm"
     >
       <div className="relative flex aspect-square w-full items-center justify-center bg-brand-light/60 text-5xl">
         {CATEGORY_EMOJI[category]}

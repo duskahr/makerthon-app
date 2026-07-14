@@ -6,7 +6,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { ItemRow } from "@/components/ItemRow";
 import { Fab } from "@/components/Fab";
 import { ShareToCommunityModal } from "@/components/ShareToCommunityModal";
-import { formatDeadline } from "@/lib/deadline";
+import { DEADLINE_STATUS_STYLE, formatDeadline, getDeadlineStatus } from "@/lib/deadline";
 import { findInMyListIndex } from "@/lib/my-list-index";
 import {
   addMyListItem,
@@ -187,7 +187,7 @@ export function ChecklistClient({ list, initialItems }: ChecklistClientProps) {
             ) : (
               <button
                 onClick={() => setIsShareOpen(true)}
-                className="flex items-center gap-1 rounded-full bg-brand-light px-3 py-1.5 text-xs font-bold text-brand-dark transition-transform duration-300 hover:scale-105"
+                className="flex items-center gap-1 rounded-full bg-brand-light px-3 py-1.5 text-xs font-bold text-brand-dark"
               >
                 📤 커뮤니티에 공유하기
               </button>
@@ -213,11 +213,7 @@ export function ChecklistClient({ list, initialItems }: ChecklistClientProps) {
             <button
               onClick={() => setIsEditingDeadline(true)}
               className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                deadlineLabel && (deadlineLabel === "D-DAY" || deadlineLabel.startsWith("D+"))
-                  ? "bg-red-50 text-red-500"
-                  : deadlineLabel
-                    ? "bg-gray-100 text-gray-500"
-                    : "bg-gray-100 text-gray-400"
+                deadlineLabel ? DEADLINE_STATUS_STYLE[getDeadlineStatus(deadlineLabel)] : "bg-gray-100 text-gray-400"
               }`}
             >
               {deadlineLabel ?? "마감기한 설정"}

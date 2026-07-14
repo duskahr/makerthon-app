@@ -59,7 +59,7 @@ export function DetailModal({
             <div className="flex gap-2">
               <button
                 onClick={onGoToChecklist}
-                className="flex-1 transform rounded-2xl bg-[#0dabf2] py-2.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 hover:bg-[#22afef]"
+                className="flex-1 rounded-2xl bg-[#0dabf2] py-2.5 text-sm font-bold text-white transition-all duration-300 hover:bg-[#22afef]"
               >
                 지금 바로 체크하기
               </button>
@@ -84,7 +84,7 @@ export function DetailModal({
             <button
               onClick={() => onAdd(deadline || null)}
               disabled={isAdding}
-              className="w-full transform rounded-2xl bg-[#0dabf2] py-2.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 hover:bg-[#22afef] disabled:opacity-60 disabled:hover:scale-100"
+              className="w-full rounded-2xl bg-[#0dabf2] py-2.5 text-sm font-bold text-white transition-all duration-300 hover:bg-[#22afef] disabled:opacity-60"
             >
               {isAdding ? "담는 중..." : "내 리스트에 담기"}
             </button>

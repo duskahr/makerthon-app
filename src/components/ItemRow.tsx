@@ -85,7 +85,7 @@ export function ItemRow({ item, onToggle, onDelete, onRename }: ItemRowProps) {
         <button
           onClick={() => onDelete(item)}
           aria-label="아이템 삭제"
-          className="flex h-8 w-8 shrink-0 items-center justify-center transition-transform hover:scale-110"
+          className="flex h-8 w-8 shrink-0 items-center justify-center"
         >
           <svg viewBox="0 0 24 24" className="h-6 w-6">
             <circle cx={12} cy={12} r={10} fill="#ef4444" />

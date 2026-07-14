@@ -80,11 +80,20 @@ export function HomeClient() {
       case "updated":
         return copy.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
       case "deadline": {
-        // 마감기한을 정한 리스트를 임박한 순서로 앞에 두고, 정하지 않은 리스트는 뒤로 보낸다.
-        const withDeadline = copy.filter((l) => l.deadline);
+        // 아직 안 지난 마감은 임박한 순서로 앞에 두고, 이미 지난 마감(D+n)은 맨 뒤로 보내되
+        // n이 클수록(오래 지날수록) 더 아래로 가도록 하고, 마감을 안 정한 리스트는 그다음 맨 뒤로 보낸다.
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const withDeadline = copy.filter((l): l is MyListWithProgress & { deadline: string } => !!l.deadline);
         const withoutDeadline = copy.filter((l) => !l.deadline);
-        withDeadline.sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime());
-        return [...withDeadline, ...withoutDeadline];
+        const upcoming = withDeadline.filter((l) => new Date(l.deadline).getTime() >= today.getTime());
+        const expired = withDeadline.filter((l) => new Date(l.deadline).getTime() < today.getTime());
+
+        upcoming.sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+        expired.sort((a, b) => new Date(b.deadline).getTime() - new Date(a.deadline).getTime());
+
+        return [...upcoming, ...expired, ...withoutDeadline];
       }
     }
   }, [lists, sortMode]);
