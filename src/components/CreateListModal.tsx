@@ -6,17 +6,18 @@ import { CATEGORY_EMOJI, CATEGORY_ORDER, type Category } from "@/lib/types";
 interface CreateListModalProps {
   isSubmitting: boolean;
   onClose: () => void;
-  onSubmit: (title: string, category: Category) => void;
+  onSubmit: (title: string, category: Category, deadline: string | null) => void;
 }
 
 export function CreateListModal({ isSubmitting, onClose, onSubmit }: CreateListModalProps) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("일상");
+  const [deadline, setDeadline] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    onSubmit(title.trim(), category);
+    onSubmit(title.trim(), category, deadline || null);
   }
 
   return (
@@ -52,6 +53,14 @@ export function CreateListModal({ isSubmitting, onClose, onSubmit }: CreateListM
             </button>
           ))}
         </div>
+
+        <label className="mb-1 block text-xs font-semibold text-gray-500">마감기한 (선택)</label>
+        <input
+          type="date"
+          value={deadline}
+          onChange={(e) => setDeadline(e.target.value)}
+          className="mb-6 w-full rounded-2xl border border-gray-200 px-4 py-2.5 text-sm text-gray-700 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+        />
 
         <button
           type="submit"

@@ -35,10 +35,10 @@ export function TemplatesClient({ templates, setupError }: TemplatesClientProps)
     });
   }, [templates, category, normalizedQuery]);
 
-  async function handleAdd() {
+  async function handleAdd(deadline: string | null) {
     if (!selected) return;
     setIsAdding(true);
-    const listId = await addTemplateToMyLists(selected);
+    const listId = await addTemplateToMyLists(selected, deadline);
     setIsAdding(false);
     if (listId) {
       addToMyListIndex({ id: listId, title: selected.title, category: selected.category, source: "template" });

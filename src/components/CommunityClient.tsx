@@ -35,10 +35,10 @@ export function CommunityClient({ lists: initialLists, setupError }: CommunityCl
     });
   }, [lists, category, normalizedQuery]);
 
-  async function handleAdd() {
+  async function handleAdd(deadline: string | null) {
     if (!selected) return;
     setIsAdding(true);
-    const listId = await addCommunityListToMyLists(selected);
+    const listId = await addCommunityListToMyLists(selected, deadline);
     setIsAdding(false);
     if (listId) {
       addToMyListIndex({ id: listId, title: selected.title, category: selected.category, source: "community" });

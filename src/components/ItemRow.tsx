@@ -5,23 +5,25 @@ import type { MyListItem } from "@/lib/types";
 
 interface ItemRowProps {
   item: MyListItem;
-  isEditing: boolean;
   onToggle: (item: MyListItem) => void;
   onDelete: (item: MyListItem) => void;
   onRename: (item: MyListItem, text: string) => void;
 }
 
 const OPEN_OFFSET = -76;
+const TAP_THRESHOLD = 8;
 
-export function ItemRow({ item, isEditing, onToggle, onDelete, onRename }: ItemRowProps) {
+export function ItemRow({ item, onToggle, onDelete, onRename }: ItemRowProps) {
+  const isDraft = item.id < 0;
   const [dragX, setDragX] = useState(0);
+  const [isEditingSelf, setIsEditingSelf] = useState(isDraft);
   const [text, setText] = useState(item.item_text);
   const dragging = useRef(false);
   const startX = useRef(0);
   const baseX = useRef(0);
 
   function handlePointerDown(e: React.PointerEvent) {
-    if (isEditing) return;
+    if ((e.target as HTMLElement).closest("[data-role='checkbox']")) return;
     dragging.current = true;
     startX.current = e.clientX;
     baseX.current = dragX;
@@ -29,19 +31,28 @@ export function ItemRow({ item, isEditing, onToggle, onDelete, onRename }: ItemR
   }
 
   function handlePointerMove(e: React.PointerEvent) {
-    if (!dragging.current || isEditing) return;
+    if (!dragging.current) return;
     const delta = e.clientX - startX.current;
     const next = Math.max(OPEN_OFFSET, Math.min(0, baseX.current + delta));
     setDragX(next);
   }
 
   function handlePointerUp() {
-    if (isEditing) return;
+    if (!dragging.current) return;
     dragging.current = false;
+    // 거의 움직이지 않았으면 스와이프가 아니라 탭이다: 닫혀 있었으면 수정 모드로 들어가고,
+    // 열려 있었으면(삭제 버튼이 보이는 상태) 그냥 닫는다.
+    const isTap = Math.abs(dragX - baseX.current) < TAP_THRESHOLD;
+    if (isTap) {
+      if (baseX.current === 0) {
+        setIsEditingSelf(true);
+      } else {
+        setDragX(0);
+      }
+      return;
+    }
     setDragX(dragX < OPEN_OFFSET / 2 ? OPEN_OFFSET : 0);
   }
-
-  const isDraft = item.id < 0;
 
   function commitRename() {
     const trimmed = text.trim();
@@ -50,16 +61,18 @@ export function ItemRow({ item, isEditing, onToggle, onDelete, onRename }: ItemR
       // 기존 항목은 실수로 다 지워도 원래 이름으로 되돌린다.
       if (isDraft) onDelete(item);
       else setText(item.item_text);
+      setIsEditingSelf(false);
       return;
     }
     if (trimmed !== item.item_text) onRename(item, trimmed);
+    setIsEditingSelf(false);
   }
 
-  if (isEditing) {
+  if (isEditingSelf) {
     return (
       <div className="flex items-center gap-2 bg-white py-2.5">
         <input
-          autoFocus={isDraft}
+          autoFocus
           value={text}
           onChange={(e) => setText(e.target.value)}
           onBlur={commitRename}
@@ -109,6 +122,7 @@ export function ItemRow({ item, isEditing, onToggle, onDelete, onRename }: ItemR
         className="relative flex items-center gap-3 bg-white px-1 py-3 transition-transform duration-200 ease-out"
       >
         <button
+          data-role="checkbox"
           onClick={() => onToggle(item)}
           aria-label={item.is_checked ? "완료 취소" : "완료 체크"}
           className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition-all duration-300 ${

@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
+
 interface DetailModalProps {
   title: string;
   items: string[];
   isAdding: boolean;
   isAdded: boolean;
-  onAdd: () => void;
+  onAdd: (deadline: string | null) => void;
   onGoToChecklist: () => void;
   onClose: () => void;
 }
@@ -19,6 +21,8 @@ export function DetailModal({
   onGoToChecklist,
   onClose,
 }: DetailModalProps) {
+  const [deadline, setDeadline] = useState("");
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-6">
       <button aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-gray-900/50 animate-fade-in" />
@@ -27,7 +31,7 @@ export function DetailModal({
 
         {/* 항목당 h-8(2rem) + gap-3(0.75rem) 간격이라, max-h-52(13rem)이면 정확히 5개까지만
             스크롤 없이 보이고 그 다음부터 세로 스크롤이 생긴다. */}
-        <ul className="mb-6 flex max-h-52 flex-col gap-3 overflow-y-auto">
+        <ul className="mb-4 flex max-h-52 flex-col gap-3 overflow-y-auto">
           {items.map((name, index) => (
             <li key={index} className="flex h-8 shrink-0 items-center gap-2.5 text-sm text-gray-700">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">
@@ -69,13 +73,22 @@ export function DetailModal({
             </div>
           </>
         ) : (
-          <button
-            onClick={onAdd}
-            disabled={isAdding}
-            className="w-full transform rounded-2xl bg-[#0dabf2] py-2.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 hover:bg-[#22afef] disabled:opacity-60 disabled:hover:scale-100"
-          >
-            {isAdding ? "담는 중..." : "내 리스트에 담기"}
-          </button>
+          <>
+            <label className="mb-1 block text-xs font-semibold text-gray-500">마감기한 (선택)</label>
+            <input
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="mb-4 w-full rounded-2xl border border-gray-200 px-4 py-2.5 text-sm text-gray-700 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+            />
+            <button
+              onClick={() => onAdd(deadline || null)}
+              disabled={isAdding}
+              className="w-full transform rounded-2xl bg-[#0dabf2] py-2.5 text-sm font-bold text-white transition-all duration-300 hover:scale-105 hover:bg-[#22afef] disabled:opacity-60 disabled:hover:scale-100"
+            >
+              {isAdding ? "담는 중..." : "내 리스트에 담기"}
+            </button>
+          </>
         )}
       </div>
     </div>

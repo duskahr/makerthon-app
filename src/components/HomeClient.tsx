@@ -11,7 +11,7 @@ import { CreateListModal } from "@/components/CreateListModal";
 import { SetupBanner } from "@/components/SetupBanner";
 import { MY_LIST_SORT_LABEL, type Category, type MyListSortMode, type MyListWithProgress } from "@/lib/types";
 
-const SORT_MODES: MyListSortMode[] = ["created", "updated", "oldest"];
+const SORT_MODES: MyListSortMode[] = ["created", "updated", "oldest", "deadline"];
 
 export function HomeClient() {
   const router = useRouter();
@@ -20,7 +20,7 @@ export function HomeClient() {
   const [isLoading, setIsLoading] = useState(true);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [sortMode, setSortMode] = useState<MyListSortMode>("created");
+  const [sortMode, setSortMode] = useState<MyListSortMode>("deadline");
 
   useEffect(() => {
     if (!hasOnboarded()) {
@@ -33,7 +33,9 @@ export function HomeClient() {
       const withProgress: MyListWithProgress[] = index
         .map((entry) => {
           const row = result.data.find((l) => l.id === entry.id);
-          return row ? { ...entry, progress: row.progress, updated_at: row.updated_at } : null;
+          return row
+            ? { ...entry, progress: row.progress, updated_at: row.updated_at, deadline: row.deadline }
+            : null;
         })
         .filter((v): v is MyListWithProgress => v !== null);
 
@@ -51,9 +53,9 @@ export function HomeClient() {
     });
   }, [router]);
 
-  async function handleCreate(title: string, listCategory: Category) {
+  async function handleCreate(title: string, listCategory: Category, deadline: string | null) {
     setIsSubmitting(true);
-    const listId = await createBlankMyList(title);
+    const listId = await createBlankMyList(title, deadline);
     setIsSubmitting(false);
     if (listId) {
       addToMyListIndex({ id: listId, title, category: listCategory, source: "custom" });
@@ -77,6 +79,13 @@ export function HomeClient() {
         return copy.sort((a, b) => a.id - b.id);
       case "updated":
         return copy.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+      case "deadline": {
+        // 마감기한을 정한 리스트를 임박한 순서로 앞에 두고, 정하지 않은 리스트는 뒤로 보낸다.
+        const withDeadline = copy.filter((l) => l.deadline);
+        const withoutDeadline = copy.filter((l) => !l.deadline);
+        withDeadline.sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime());
+        return [...withDeadline, ...withoutDeadline];
+      }
     }
   }, [lists, sortMode]);
 
@@ -90,18 +99,27 @@ export function HomeClient() {
         <div className="mb-3 flex items-center justify-between px-5">
           <h2 className="text-sm font-bold text-gray-700">나의 체크리스트</h2>
           {lists.length > 0 && (
-            <div className="flex gap-1 rounded-xl bg-brand-light/50 p-0.5">
-              {SORT_MODES.map((mode) => (
-                <button
-                  key={mode}
-                  onClick={() => setSortMode(mode)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                    sortMode === mode ? "bg-white text-brand-deep shadow-sm" : "text-brand-dark/70"
-                  }`}
-                >
-                  {MY_LIST_SORT_LABEL[mode]}
-                </button>
-              ))}
+            <div className="relative">
+              <select
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value as MyListSortMode)}
+                className="appearance-none rounded-xl border border-brand-light bg-white py-1.5 pl-3 pr-7 text-[11px] font-semibold text-brand-dark outline-none transition-colors hover:bg-brand-light/30 focus:ring-2 focus:ring-brand/20"
+              >
+                {SORT_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {MY_LIST_SORT_LABEL[mode]}
+                  </option>
+                ))}
+              </select>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-brand-dark/60"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
             </div>
           )}
         </div>

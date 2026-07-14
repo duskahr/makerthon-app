@@ -36,6 +36,8 @@ export interface MyList {
   items: string[];
   progress: number;
   updated_at: string;
+  /** YYYY-MM-DD, 없으면 마감기한을 정하지 않은 리스트다. */
+  deadline: string | null;
 }
 
 export interface MyListItem {
@@ -65,12 +67,14 @@ export interface MyListIndexEntry {
 export interface MyListWithProgress extends MyListIndexEntry {
   progress: number;
   updated_at: string;
+  deadline: string | null;
 }
 
-export type MyListSortMode = "created" | "updated" | "oldest";
+export type MyListSortMode = "created" | "updated" | "oldest" | "deadline";
 
 export const MY_LIST_SORT_LABEL: Record<MyListSortMode, string> = {
   created: "최근 등록순",
   updated: "최근 수정순",
   oldest: "오래된순",
+  deadline: "마감임박순",
 };
